@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import React from 'react';
 import {render} from 'ink';
 import meow from 'meow';
 import pick from 'just-pick';
@@ -35,6 +34,7 @@ const cli = meow(
 	      --top-n           Display top n results in displaying results mode
 		  --set-goal        Set a goal (in wpm) that you wish to achieve
 		  --goal-achieved   Let you know whether a goal was achieved
+		  --repeat-text     Use the same text throughout the session
 
 		Short flags and aliases for options:
 		  --against-my-best:  -b, --best, --my-best, --myself, --against-my-best-result
@@ -53,6 +53,7 @@ const cli = meow(
 		  --handicap-count    --hanco, --hanCo, --hndco, --haco
 		  --set-goal          --sgoal, --goal
 		  --goal-achieved     --goalach, --coolprogress, --progone, --goaldone, --aic
+		  --repeat-text       --repeat, --rpt
 
 
 		Examples
@@ -167,6 +168,10 @@ const cli = meow(
 				type: 'string',
 				aliases: ['cufile', 'customfile', 'file'],
 			},
+			repeatText: {
+				type: 'boolean',
+				aliases: ['rpt', 'repeat'],
+			},
 		},
 	},
 );
@@ -187,12 +192,12 @@ if (cli.flags.goalAchieved) {
 	const achiemenceResult = wasGoalAchieved();
 	if (achiemenceResult === null) {
 		console.log(
-			`There are no goal yet. First set a goal by --set-goal [wpm] command`,
+			'There are no goal yet. First set a goal by --set-goal [wpm] command',
 		);
 	} else {
 		let messageToSay = achiemenceResult
-			? `Congrats, you have achieved your goal.`
-			: `You goal is not achieved yet.`;
+			? 'Congrats, you have achieved your goal.'
+			: 'You goal is not achieved yet.';
 		if (!achiemenceResult) {
 			const bestResult = getBestWpmResult();
 			messageToSay += ` Best result - ${bestResult.value.wpm}, goal - ${getGoal()}. Keep trying, don't give up!`;
@@ -220,6 +225,7 @@ const {
 	topN,
 	topic,
 	suiteFile,
+	repeatText,
 } = cli.flags;
 
 console.clear();
@@ -236,6 +242,7 @@ render(
 		isCompactFormat={compactResult}
 		topN={topN}
 		topic={topic}
+		repeatText={repeatText}
 	/>,
 );
 

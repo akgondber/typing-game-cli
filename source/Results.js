@@ -1,4 +1,3 @@
-import React from 'react';
 import {Text, Box} from 'ink';
 import {nanoid} from 'nanoid';
 import {format, parseISO} from 'date-fns';
@@ -34,7 +33,7 @@ export default function Results({
 					</Box>
 					<Box flexDirection="column">
 						{getResults({sortBy: '-cpm', showAll: false, topN}).map(
-							(result, i, array) => (
+							(result, index, array) => (
 								<Box
 									key={nanoid()}
 									justifyContent="center"
@@ -43,14 +42,13 @@ export default function Results({
 									borderStyle="single"
 									borderLeft={false}
 									borderRight={false}
-									borderBottom={i === array.length - 1}
+									borderBottom={index === array.length - 1}
 								>
-									<Text dimColor>{`${format(
-										parseISO(result.date),
-										'MM/dd/yyyy HH:mm',
-									)}`}</Text>
+									<Text dimColor>
+										{format(parseISO(result.date), 'MM/dd/yyyy HH:mm')}
+									</Text>
 									<Text>
-										{`wpm: `}
+										{'wpm: '}
 										<Text
 											color={
 												Number(result.value.wpm) > 30 ? '#0bc923' : '#e9c154'
@@ -58,7 +56,7 @@ export default function Results({
 										>
 											{result.value.wpm}
 										</Text>
-										{`  cpm: `}
+										{'  cpm: '}
 										<Text
 											color={
 												Number(result.value.cpm) > 200 ? '#0bc923' : '#e9c154'
@@ -76,7 +74,7 @@ export default function Results({
 					<Text>Results sorted by {getSortedByString(sortBy)}:</Text>
 					<Box flexDirection="column">
 						{getResults({sortBy, showAll: isShowAllHistory}).map(
-							(result, i, array) => (
+							(result, index, array) => (
 								<Box
 									key={nanoid()}
 									justifyContent="center"
@@ -85,14 +83,13 @@ export default function Results({
 									borderStyle="single"
 									borderLeft={false}
 									borderRight={false}
-									borderBottom={i === array.length - 1}
+									borderBottom={index === array.length - 1}
 								>
-									<Text dimColor>{`${format(
-										parseISO(result.date),
-										'MM/dd/yyyy HH:mm',
-									)}`}</Text>
+									<Text dimColor>
+										{format(parseISO(result.date), 'MM/dd/yyyy HH:mm')}
+									</Text>
 									<Text>
-										{`wpm: `}
+										{'wpm: '}
 										<Text
 											color={
 												Number(result.value.wpm) > 30 ? '#0bc923' : '#e9c154'
@@ -100,7 +97,7 @@ export default function Results({
 										>
 											{result.value.wpm}
 										</Text>
-										{`  cpm: `}
+										{'  cpm: '}
 										<Text
 											color={
 												Number(result.value.cpm) > 200 ? '#0bc923' : '#e9c154'

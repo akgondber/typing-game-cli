@@ -1,24 +1,28 @@
 import fs from 'node:fs';
 import os from 'node:os';
-import {join} from 'node:path';
+import path from 'node:path';
 import {formatISO} from 'date-fns';
 
 const defaultConfig = {};
 
 export default class Config {
 	constructor() {
-		this._configFile = join(os.homedir(), '.typing-game-cli.json');
+		this._configFile = path.join(os.homedir(), '.typing-game-cli.json');
 
-		this._ensureConfigFile();
+		this.#ensureConfigFile();
 	}
 
-	_ensureConfigFile() {
+	#ensureConfigFile() {
 		if (fs.existsSync(this._configFile)) {
 			return;
 		}
 
 		const data = JSON.stringify(defaultConfig, null, 4);
 		fs.writeFileSync(this._configFile, data, 'utf8');
+	}
+
+	has(key) {
+		return Object.hasOwn(this.get(), key);
 	}
 
 	get() {

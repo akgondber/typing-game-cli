@@ -1,4 +1,4 @@
-import React, {useLayoutEffect} from 'react';
+import {useLayoutEffect} from 'react';
 import {Text, Box, useInput, useStdout, useApp, Newline} from 'ink';
 import TextInput from 'ink-text-input-2';
 import {Spinner, Alert} from '@inkjs/ui';
@@ -33,7 +33,7 @@ import {
 	getOpponentFrames,
 	getSuiteByTopic,
 	getHaCount,
-	isLastNum,
+	isLastNum as isLastNumber,
 	existsFile,
 } from './helpers.js';
 import {maxHandicapCount, numerics, optionKeyColor} from './constants.js';
@@ -94,10 +94,11 @@ const state = proxy({
 	isAnimatingEnd: false,
 	showGameResult: false,
 	topN: undefined,
+	repeatText: false,
 });
 
 export default function App({
-	robotLevel,
+	robotLevel = 'medium',
 	suiteFile,
 	topic,
 	handicap,
@@ -108,6 +109,7 @@ export default function App({
 	isCompactFormat,
 	isCompetingAgainstBestResult,
 	topN,
+	repeatText,
 }) {
 	const snap = useSnapshot(state);
 	const {stdout} = useStdout();
@@ -136,14 +138,16 @@ export default function App({
 			state.topN = topN;
 		}
 
-		if (suiteFile) {
-			state.suiteFile = suiteFile;
-			state.lastProvidedSuiteFile = suiteFile;
-			if (existsFile(suiteFile)) {
-				state.suite = compose(readFile, JSON.parse)(suiteFile);
-			} else {
-				state.status = 'PROMPT_SUITE_FILE';
-			}
+		if (!suiteFile) {
+			return;
+		}
+
+		state.suiteFile = suiteFile;
+		state.lastProvidedSuiteFile = suiteFile;
+		if (existsFile(suiteFile)) {
+			state.suite = compose(readFile, JSON.parse)(suiteFile);
+		} else {
+			state.status = 'PROMPT_SUITE_FILE';
 		}
 	}, [
 		displayResults,
@@ -210,15 +214,27 @@ export default function App({
 						state.opponentFrames = bestFrames;
 					} else {
 						state.showOkCancelQuestion = true;
-						state.okCancelMessage = `There is no registered value with the best result. Do you want to compete against robot now?`;
+						state.okCancelMessage =
+							'There is no registered value with the best result. Do you want to compete against robot now?';
 					}
 				} else {
-					state.level = robotLevel || 'medium';
+					state.level = robotLevel;
 					state.opponentFrames = getOpponentFrames({robotLevel: state.level});
 					state.usingBestResult = false;
 				}
 
-				const currentRoundSentences = random(state.suite.sentences);
+				let currentRoundSentences;
+				if (repeatText) {
+					if (config.has('sentences')) {
+						currentRoundSentences = config.get().sentences;
+					} else {
+						currentRoundSentences = random(state.suite.sentences);
+						config.addEntry({sentences: currentRoundSentences});
+					}
+				} else {
+					currentRoundSentences = random(state.suite.sentences);
+				}
+
 				const currentHaCount = getHaCount(
 					handicapCount,
 					state.inputHandicapCount,
@@ -252,116 +268,120 @@ export default function App({
 				state.isTimerVisible = true;
 				state.showGameResult = false;
 				state.gameOver = false;
-				if (state.showOkCancelQuestion) return;
+				if (state.showOkCancelQuestion) {
+					return;
+				}
 
 				state.status = 'RUNNING';
 				const interval = setInterval(() => {
 					const now = currentTime();
-					const isFinished =
+					const hadFinished =
 						state.userText === state.source || state.robotText === state.source;
 
-					let newRobotText;
+					if (hadFinished) {
+						return;
+					}
+
 					const incrTimes = 1;
 					const passedMs = now - state.startTime;
 
-					if (!isFinished) {
-						state.cpm = calculateCPM(state.charCount, state.startTime, now);
-						state.robotWpm = calculateWPM(
-							state.robotWordCount,
-							state.startTime,
-							now,
-							isFinished,
-						);
-						state.robotCps = calculateCPS(
-							state.robotCharCount,
-							state.startTime,
-							now,
-						);
+					state.cpm = calculateCPM(state.charCount, state.startTime, now);
+					state.robotWpm = calculateWPM(
+						state.robotWordCount,
+						state.startTime,
+						now,
+						hadFinished,
+					);
+					state.robotCps = calculateCPS(
+						state.robotCharCount,
+						state.startTime,
+						now,
+					);
 
-						const isRobotLastChar = state.source === state.robotText;
-						state.robotCpm =
-							state.usingBestResult && isRobotLastChar
-								? state.bestRslt.cpm
-								: calculateCPM(state.robotText.length, state.startTime, now);
+					const isRobotLastChar = state.source === state.robotText;
+					state.robotCpm =
+						isRobotLastChar && state.usingBestResult
+							? state.bestRslt.cpm
+							: calculateCPM(state.robotText.length, state.startTime, now);
 
-						state.timerValue = Math.round(passedMs / 1000);
-						let isRightChanging = false;
-						if (passedMs / 1000 >= 53) {
-							if (state.timerVisibilityCounter === 60) {
-								state.isTimerVisible = !state.isTimerVisible;
-								state.timerVisibilityCounter = 0;
-							} else {
-								state.timerVisibilityCounter++;
-							}
-						}
-
-						const nextFrame = state.opponentFrames[state.outgoingFrames.length];
-
-						if (now - state.startTime >= nextFrame) {
-							isRightChanging = true;
-							state.outgoingFrames.push(nextFrame);
-						}
-
-						if (isRightChanging) {
-							newRobotText =
-								state.robotText +
-								state.source.slice(
-									state.robotText.length,
-									state.robotText.length + incrTimes,
-								);
-							state.robotText = newRobotText;
-							state.robotCharCount += incrTimes;
-							if (isWordTyped(state.source, newRobotText)) {
-								const newRobotWordCount = state.robotWordCount + 1;
-								state.robotWordCount = newRobotWordCount;
-							}
-
-							state.robotCharCount++;
-						}
-
-						if (passedMs >= 60_000) {
-							state.wpm = calculateWPM(
-								state.wordCount,
-								state.startTime,
-								now,
-								isFinished,
-							);
-							const entryValue = {
-								wpm: state.wpm,
-								cps: state.cps,
-								cpm: state.cpm,
-								chars: state.source.length,
-								passedSeconds: (now - state.startTime) / 1000,
-								passedMs: now - state.startTime,
-							};
-
-							state.status = getCompetitionResult(
-								state.userText,
-								state.robotText,
-							);
-							state.finishTime = now;
-							config.addEntry({[formatISO(new Date())]: entryValue});
-							if (
-								!state.bestRslt ||
-								(state.bestRslt && state.cpm > state.bestRslt.cpm)
-							) {
-								registerBestFrames(config, state.frms);
-							}
-
-							state.isAnimatingEnd = true;
-							state.gameOver = true;
-							state.showGameResult = true;
-							clearInterval(interval);
-							const animatingInterval = setInterval(() => {
-								state.showGameResult = !state.showGameResult;
-								if ((Date.now() - state.startTime) / 1000 >= 62) {
-									state.showGameResult = true;
-									state.isAnimatingEnd = false;
-									clearInterval(animatingInterval);
-								}
-							}, 300);
+					state.timerValue = Math.round(passedMs / 1000);
+					let isRightChanging = false;
+					if (passedMs / 1000 >= 53) {
+						if (state.timerVisibilityCounter === 60) {
+							state.isTimerVisible = !state.isTimerVisible;
+							state.timerVisibilityCounter = 0;
+						} else {
+							state.timerVisibilityCounter++;
 						}
 					}
+
+					const nextFrame = state.opponentFrames[state.outgoingFrames.length];
+
+					if (now - state.startTime >= nextFrame) {
+						isRightChanging = true;
+						state.outgoingFrames.push(nextFrame);
+					}
+
+					if (isRightChanging) {
+						const newRobotText =
+							state.robotText +
+							state.source.slice(
+								state.robotText.length,
+								state.robotText.length + incrTimes,
+							);
+						state.robotText = newRobotText;
+						state.robotCharCount += incrTimes;
+						if (isWordTyped(state.source, newRobotText)) {
+							const newRobotWordCount = state.robotWordCount + 1;
+							state.robotWordCount = newRobotWordCount;
+						}
+
+						state.robotCharCount++;
+					}
+
+					if (passedMs < 60_000) {
+						return;
+					}
+
+					state.wpm = calculateWPM(
+						state.wordCount,
+						state.startTime,
+						now,
+						hadFinished,
+					);
+					const entryValue = {
+						wpm: state.wpm,
+						cps: state.cps,
+						cpm: state.cpm,
+						chars: state.source.length,
+						passedSeconds: (now - state.startTime) / 1000,
+						passedMs: now - state.startTime,
+					};
+
+					state.status = getCompetitionResult(state.userText, state.robotText);
+					state.finishTime = now;
+					config.addEntry({[formatISO(new Date())]: entryValue});
+					if (
+						!state.bestRslt ||
+						(state.bestRslt && state.cpm > state.bestRslt.cpm)
+					) {
+						registerBestFrames(config, state.frms);
+					}
+
+					state.isAnimatingEnd = true;
+					state.gameOver = true;
+					state.showGameResult = true;
+					clearInterval(interval);
+					const animatingInterval = setInterval(() => {
+						state.showGameResult = !state.showGameResult;
+						if (!((Date.now() - state.startTime) / 1000 >= 62)) {
+							return;
+						}
+
+						state.showGameResult = true;
+						state.isAnimatingEnd = false;
+						clearInterval(animatingInterval);
+					}, 300);
 				}, 1);
 				state.intervalId = interval;
 			} else if (input === 'r') {
@@ -384,11 +404,12 @@ export default function App({
 			}
 		},
 		{
-			isActive:
-				state.status !== 'RESULTS' &&
-				state.status !== 'RUNNING' &&
-				state.status !== 'PROMPT_TOPIC' &&
-				state.status !== 'PROMPT_SUITE_FILE',
+			isActive: ![
+				'RESULTS',
+				'RUNNING',
+				'PROMPT_TOPIC',
+				'PROMPT_SUITE_FILE',
+			].includes(state.status),
 		},
 	);
 	if (snap.status === 'PROMPT_TOPIC') {
@@ -437,10 +458,12 @@ export default function App({
 				<TextInput
 					value={snap.inputHandicapCount}
 					onChange={value => {
-						if (isLastNum(value)) {
-							state.inputHandicapCount = value;
-							state.handicapCount = Number(value);
+						if (!isLastNumber(value)) {
+							return;
 						}
+
+						state.inputHandicapCount = value;
+						state.handicapCount = Number(value);
 					}}
 				/>
 				{/* {snap.inputHandicapCount === '' ? (

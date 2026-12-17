@@ -1,25 +1,25 @@
 {
 	"name": "typing-game-cli",
-	"description": "Command line game to practice your typing speed by competing against typer-robot or against your best result",
 	"version": "7.3.0",
-	"homepage": "https://github.com/akgondber/typing-game-cli",
-	"repository": "akgondber/typing-game-cli",
-	"author": "Rushan Alyautdinov <akgondber@gmail.com>",
+	"description": "Command line game to practice your typing speed by competing against typer-robot or against your best result",
 	"license": "MIT",
-	"bin": {
-		"typing-game-cli": "dist/cli.js",
-		"typing-game": "dist/cli.js",
-		"tgc": "dist/cli.js",
-		"tpngm": "dist/cli.js"
-	},
+	"repository": "akgondber/typing-game-cli",
+	"homepage": "https://github.com/akgondber/typing-game-cli",
+	"author": "Rushan Alyautdinov <akgondber@gmail.com>",
 	"type": "module",
+	"bin": {
+		"typing-game-cli": "./dist/cli.js",
+		"typing-game": "./dist/cli.js",
+		"tgc": "./dist/cli.js",
+		"tpngm": "./dist/cli.js"
+	},
 	"engines": {
 		"node": ">=16"
 	},
 	"scripts": {
 		"build": "babel --out-dir=dist source --copy-files",
 		"dev": "babel --out-dir=dist --watch source",
-		"test": "prettier --check . && xo && loadr -- ava",
+		"test": "prettier --check . && xo && ava",
 		"justtest": "ava --serial",
 		"lint": "xo",
 		"go": "node dist/cli.js",
@@ -31,6 +31,24 @@
 	},
 	"files": [
 		"dist"
+	],
+	"keywords": [
+		"challenge",
+		"cli",
+		"fun",
+		"game",
+		"keyboard",
+		"productivity",
+		"robot",
+		"speed",
+		"typer",
+		"typing",
+		"competition",
+		"typingpracrice",
+		"bestresult",
+		"terminalgame",
+		"cligame",
+		"typingspeed"
 	],
 	"dependencies": {
 		"@inkjs/ui": "^1.0.0",
@@ -53,38 +71,25 @@
 	"devDependencies": {
 		"@babel/cli": "^7.22.5",
 		"@babel/preset-react": "^7.25.9",
+		"@node-loader/babel": "^2.1.0",
 		"ava": "^6.1.2",
 		"bumpp": "^10.2.0",
-		"eslint-config-xo-react": "^0.27.0",
-		"eslint-plugin-react": "^7.34.1",
-		"eslint-plugin-react-hooks": "^4.6.0",
-		"import-jsx": "^5.0.0",
+		"eslint-config-xo-react": "^0.35.0",
 		"ink-testing-library": "^3.0.0",
-		"loadr": "^0.1.1",
 		"prettier": "^3.2.5",
 		"textlint": "^15.2.0",
 		"textlint-rule-doubled-spaces": "^1.0.2",
 		"textlint-rule-no-dead-link": "^5.2.0",
-		"xo": "^0.58.0"
+		"xo": "^5.0.1"
 	},
 	"ava": {
 		"environmentVariables": {
 			"NODE_NO_WARNINGS": "1"
 		},
 		"nodeArguments": [
-			"--loader=import-jsx"
+			"--loader=@node-loader/babel"
 		],
 		"timeout": "20s"
-	},
-	"xo": {
-		"extends": "xo-react",
-		"prettier": true,
-		"rules": {
-			"react/prop-types": "off",
-			"complexity": "off",
-			"unicorn/filename-case": "off",
-			"unicorn/prefer-switch": "off"
-		}
 	},
 	"prettier": {
 		"useTabs": true,
@@ -97,25 +102,12 @@
 	},
 	"babel": {
 		"presets": [
-			"@babel/preset-react"
+			[
+				"@babel/preset-react",
+				{
+					"runtime": "automatic"
+				}
+			]
 		]
-	},
-	"keywords": [
-		"challenge",
-		"cli",
-		"fun",
-		"game",
-		"keyboard",
-		"productivity",
-		"robot",
-		"speed",
-		"typer",
-		"typing",
-		"competition",
-		"typingpracrice",
-		"bestresult",
-		"terminalgame",
-		"cligame",
-		"typingspeed"
-	]
+	}
 }

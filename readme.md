@@ -38,6 +38,7 @@ $ npm install --global typing-game-cli
     --top-n           Display top n results when `--display-results` is being used
     --set-goal        Set a goal (in wpm) that you wish to achieve
     --goal-achieved   Let you know whether a goal was achieved
+    --repeat-text     Use the same text throughout the session
 
   Short flags and aliases for options:
     --against-my-best:  -b, --best, --my-best, --myself, --against-my-best-result
@@ -57,6 +58,7 @@ $ npm install --global typing-game-cli
     --handicap-count    --hanco, --hanCo, --hndco, --haco
     --set-goal          --sgoal, --goal
     --goal-achieved     --goalach, --coolprogress, --progone, --goaldone, --aic
+    --repeat-text       --repeat, --rpt
 
 
   Examples
@@ -100,6 +102,22 @@ $ typing-game-cli --fast
 ![](media/competition-against-fast-robot.png)
 
 ### Competition against best result
+
+## Analytics Dashboard
+
+Want deeper insights into your typing progress, trends, and daily goal achievements? You can visualize all your recorded rounds in an interactive web dashboard using [typing-game-stats](https://github.com/akgondber/typing-game-stats). Some screenshots from that app are shown below.
+
+### Typing speed progress
+
+![typing-speed-progress](media/typing-speed-progress.png)
+
+### Session fatigue curve
+
+![session-fatigue-curve](media/session-fatigue-curve.png)
+
+### Daily best vs target profile
+
+![daily-best-vs-target-profile](media/daily-best-vs-target-profile.png)
 
 ```
 $ typing-game-cli --my-best

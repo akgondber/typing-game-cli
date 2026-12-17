@@ -20,7 +20,7 @@ const isWon = value => value === won;
 const isLost = value => value === lost;
 
 const files = new Fdir()
-	.filter((path, _isDirectory) => path.endsWith('.json'))
+	.filter((thePath, _isDirectory) => thePath.endsWith('.json'))
 	.withFullPaths()
 	.crawl(sourcesPath)
 	.sync();
@@ -31,7 +31,7 @@ const getFilesByTopic = topic => {
 	}
 
 	return new Fdir()
-		.filter((path, _isDirectory) => path.endsWith('.json'))
+		.filter((thePath, _isDirectory) => thePath.endsWith('.json'))
 		.withFullPaths()
 		.crawl(path.join(sourcesPath, topic))
 		.sync();
@@ -40,51 +40,52 @@ const getFilesByTopic = topic => {
 const readFile = file => fs.readFileSync(file, 'utf8');
 const existsFile = file => fs.existsSync(file);
 
-const getSuiteByTopic = topic => {
-	if (getFilesByTopic(topic).length > 0) {
-		return compose(getFilesByTopic, random, readFile, JSON.parse)(topic);
-	}
+const getSuiteByTopic = topic =>
+	getFilesByTopic(topic).length > 0
+		? compose(getFilesByTopic, random, readFile, JSON.parse)(topic)
+		: null;
 
-	return null;
-};
-
-const getDefaultSuite = () => {
-	return JSON.parse(fs.readFileSync(random(files), 'utf8'));
-};
+const getDefaultSuite = () =>
+	JSON.parse(fs.readFileSync(random(files), 'utf8'));
 
 const getStatusVariant = status => {
-	if (isWon(status)) return 'success';
-	if (isLost(status)) return 'error';
+	if (isWon(status)) {
+		return 'success';
+	}
+
+	if (isLost(status)) {
+		return 'error';
+	}
 
 	return '';
 };
 
 const getSentencesSkippingWords = (sentences, wordCountToSkip) => {
 	if (wordCountToSkip > 0) {
-		let previousSpace = false;
+		let isPreviousSpace = false;
 		let sliceStart = 0;
 		let counter = 0;
-		let i = 0;
+		let index = 0;
 
 		for (const ch of sentences) {
 			if (ch === ' ') {
-				if (previousSpace) {
-					sliceStart = i;
+				if (isPreviousSpace) {
+					sliceStart = index;
 				} else {
-					sliceStart = i;
-					previousSpace = true;
+					sliceStart = index;
+					isPreviousSpace = true;
 					counter++;
 				}
 			} else {
-				previousSpace &&= false;
+				isPreviousSpace &&= false;
 
 				if (wordCountToSkip === counter) {
-					sliceStart = i;
+					sliceStart = index;
 					break;
 				}
 			}
 
-			i++;
+			index++;
 		}
 
 		return sentences.slice(sliceStart);
@@ -95,30 +96,30 @@ const getSentencesSkippingWords = (sentences, wordCountToSkip) => {
 
 const getHaLeft = (sentences, wordCountToSkip) => {
 	if (wordCountToSkip > 0) {
-		let previousSpace = false;
+		let isPreviousSpace = false;
 		let sliceStart = 0;
 		let counter = 0;
-		let i = 0;
+		let index = 0;
 
 		for (const ch of sentences) {
 			if (ch === ' ') {
-				if (previousSpace) {
-					sliceStart = i;
+				if (isPreviousSpace) {
+					sliceStart = index;
 				} else {
-					sliceStart = i;
-					previousSpace = true;
+					sliceStart = index;
+					isPreviousSpace = true;
 					counter++;
 				}
 			} else {
-				previousSpace &&= false;
+				isPreviousSpace &&= false;
 
 				if (wordCountToSkip === counter) {
-					sliceStart = i;
+					sliceStart = index;
 					break;
 				}
 			}
 
-			i++;
+			index++;
 		}
 
 		return sentences.slice(0, sliceStart > 0 ? sliceStart : 56);
@@ -140,26 +141,49 @@ const getHaCount = (value, inputValue) => {
 };
 
 const getWpmTextColor = (wpm, otherWpm) => {
-	if (wpm > otherWpm) return 'green';
-	if (otherWpm > wpm) return 'red';
+	if (wpm > otherWpm) {
+		return 'green';
+	}
+
+	if (otherWpm > wpm) {
+		return 'red';
+	}
+
 	return 'gray';
 };
 
 const getScoreTextColor = (score, otherScore) => {
-	if (score > otherScore) return 'green';
-	if (otherScore > score) return 'red';
+	if (score > otherScore) {
+		return 'green';
+	}
+
+	if (otherScore > score) {
+		return 'red';
+	}
+
 	return 'gray';
 };
 
 const getMessage = (status, {againstMyself = false}) => {
 	if (againstMyself) {
-		if (isWon(status)) return 'You have surpassed your best score!';
-		if (isLost(status)) return 'You were unable to beat your best result.';
+		if (isWon(status)) {
+			return 'You have surpassed your best score!';
+		}
+
+		if (isLost(status)) {
+			return 'You were unable to beat your best result.';
+		}
+
 		return 'Your current score is equivalent to your best score.';
 	}
 
-	if (isWon(status)) return 'You won!';
-	if (isLost(status)) return 'Robot won!';
+	if (isWon(status)) {
+		return 'You won!';
+	}
+
+	if (isLost(status)) {
+		return 'Robot won!';
+	}
 
 	return 'Tie.';
 };
@@ -169,50 +193,40 @@ const getMessageOrPlaceholder = (
 	{againstMyself = false, asPlaceholder = false},
 ) => {
 	const message = getMessage(status, {againstMyself});
-	return asPlaceholder ? message.replaceAll(/./g, ' ') : message;
+	return asPlaceholder ? message.replaceAll(/./gv, ' ') : message;
 };
 
-const getBorderColor = status => {
-	if (isWon(status)) return 'green';
+const getBorderColor = status => (isWon(status) ? 'green' : '');
 
-	return '';
-};
+const getRobotBorderColor = status => (isLost(status) ? 'green' : '');
 
-const getRobotBorderColor = status => {
-	if (isLost(status)) return 'green';
-
-	return '';
-};
-
-const getIntervalMs = level => {
-	return {
+const getIntervalMs = level =>
+	({
 		extraFast: 200,
 		fast: 260,
 		medium: 360,
 		low: 1600,
-	}[level];
-};
+	})[level];
 
-const getWordCount = sentence => {
-	return sentence.split(' ').filter(Boolean).length;
-};
+const getWordCount = sentence => sentence.split(' ').filter(Boolean).length;
 
 const isFinished = status => [won, lost].includes(status);
 const isWordTyped = (source, outgoing) =>
 	source.length === outgoing.length ||
 	source.slice(outgoing.length, outgoing.length + 1) === ' ';
-const isLastNumber = value => {
-	return numerics.includes(value.slice(-1));
-};
+const isLastNumber = value => numerics.includes(value.slice(-1));
 
-const isAboutToFinish = (source, value) => {
-	return source === value;
-};
+const isAboutToFinish = (source, value) => source === value;
 
-const calculateWPM = (wordCount, startTime, finishTime, finished = false) => {
+const calculateWPM = (
+	wordCount,
+	startTime,
+	finishTime,
+	hasFinished = false,
+) => {
 	const durInMinutes = (finishTime - startTime) / 60_000;
 
-	return finished || durInMinutes > 1
+	return hasFinished || durInMinutes > 1
 		? Math.round(wordCount / durInMinutes)
 		: wordCount;
 };
@@ -230,8 +244,14 @@ const calculateCPM = (charCount, startTime, finishTime) => {
 };
 
 const getCompetitionResult = (userText, robotText) => {
-	if (userText.length > robotText.length) return 'WON';
-	if (userText.length < robotText.length) return 'LOST';
+	if (userText.length > robotText.length) {
+		return 'WON';
+	}
+
+	if (userText.length < robotText.length) {
+		return 'LOST';
+	}
+
 	return 'TIE';
 };
 
@@ -240,10 +260,11 @@ const getTypingWord = (source, typed, hasErroredPart) => {
 	const nextSpaceIndex = incoming.indexOf(' ', 1);
 
 	if (
-		source.slice(typed.length, typed.length + 1) === ' ' ||
-		nextSpaceIndex === -1
-	)
+		nextSpaceIndex === -1 ||
+		source.slice(typed.length, typed.length + 1) === ' '
+	) {
 		return '';
+	}
 
 	const result = incoming.slice(0, nextSpaceIndex);
 	return hasErroredPart ? result.slice(1) : result;
@@ -260,16 +281,22 @@ const getRemainingPart = (source, typed, hasErroredPart = false) => {
 	return source.slice(typed.length + increment);
 };
 
-const getResults = ({sortBy: sortByValue = '-wpm', showAll = false, topN}) => {
+const getResults = ({
+	sortBy: sortByValue = '-wpm',
+	showAll = false,
+	topN = 10,
+}) => {
 	const config = new Config();
 	const data = config.get();
 
 	// eslint-disable-next-line unicorn/no-array-reduce
-	const statistics = Object.keys(data).reduce((memo, item) => {
-		return isValid(parseISO(item)) && data[item].passedSeconds >= 60
-			? [...memo, {date: item, value: data[item]}]
-			: memo;
-	}, []);
+	const statistics = Object.keys(data).reduce(
+		(memo, item) =>
+			isValid(parseISO(item)) && data[item].passedSeconds >= 60
+				? [...memo, {date: item, value: data[item]}]
+				: memo,
+		[],
+	);
 	const result = sortBy(statistics, item => {
 		if (sortByValue === 'cpm') {
 			return item.value.cpm;
@@ -294,11 +321,7 @@ const getResults = ({sortBy: sortByValue = '-wpm', showAll = false, topN}) => {
 		return -parseISO(item.date);
 	});
 
-	if (!showAll) {
-		return result.slice(0, topN === undefined ? 10 : topN);
-	}
-
-	return result;
+	return showAll ? result : result.slice(0, topN);
 };
 
 const getGoal = () => {
@@ -312,11 +335,7 @@ const wasGoalAchieved = () => {
 
 	if (goal) {
 		const bestResult = getBestWpmResult();
-		if (bestResult === undefined) {
-			return false;
-		}
-
-		return goal <= bestResult.value.wpm;
+		return bestResult !== undefined && goal <= bestResult.value.wpm;
 	}
 
 	return null;
@@ -327,24 +346,25 @@ const getBestResult = () => {
 	const data = config.get();
 
 	// eslint-disable-next-line unicorn/no-array-reduce
-	const statistics = Object.keys(data).reduce((memo, item) => {
-		return isValid(parseISO(item))
-			? [...memo, {date: item, value: data[item]}]
-			: memo;
-	}, []);
+	const statistics = Object.keys(data).reduce(
+		(memo, item) =>
+			isValid(parseISO(item))
+				? [...memo, {date: item, value: data[item]}]
+				: memo,
+		[],
+	);
 	const targetItems = statistics.filter(item => item.value.passedSeconds >= 60);
 
-	if (targetItems.length === 0) return null;
-	return sortBy(targetItems, item => -item.value.cpm)[0];
+	return targetItems.length === 0
+		? null
+		: sortBy(targetItems, item => -item.value.cpm)[0];
 };
 
 const getBestResultCompactString = () => {
 	const result = getBestResult();
-	if (!result) {
-		return 'There is no data, please run some rounds to collect stats.';
-	}
-
-	return `Date: ${format(parseISO(result.date), 'MM/dd/yyyy HH:mm')}; wpm: ${result.value.wpm}; cpm: ${result.value.cpm}.`;
+	return result
+		? `Date: ${format(parseISO(result.date), 'MM/dd/yyyy HH:mm')}; wpm: ${result.value.wpm}; cpm: ${result.value.cpm}.`
+		: 'There is no data, please run some rounds to collect stats.';
 };
 
 const getResultByWordCount = ({wordCount}) => {
@@ -352,9 +372,7 @@ const getResultByWordCount = ({wordCount}) => {
 	return sortedByWpmResults.find(result => result.wordCount === wordCount);
 };
 
-const getBestWpmResult = () => {
-	return getResults({sortBy: '-wpm'})[0];
-};
+const getBestWpmResult = () => getResults({sortBy: '-wpm'})[0];
 
 const getBestFrames = () => {
 	const config = new Config();
@@ -363,31 +381,18 @@ const getBestFrames = () => {
 	return data.bestFrames;
 };
 
-const getOpponentFrames = ({
-	usingBestResult = false,
-	robotLevel = 'medium',
-}) => {
-	if (usingBestResult) {
-		return getBestFrames();
-	}
+const getOpponentFrames = ({usingBestResult = false, robotLevel = 'medium'}) =>
+	usingBestResult ? getBestFrames() : frames[robotLevel];
 
-	return frames[robotLevel];
-};
-
-const getSortedByString = value => {
-	if (value.startsWith('-')) {
-		return `${value.slice(1)} (desc)`;
-	}
-
-	return value;
-};
+const getSortedByString = value =>
+	value.startsWith('-') ? `${value.slice(1)} (desc)` : value;
 
 const registerResult = (config, date, resultObject) => {
 	config.addEntry({[formatISO(date)]: resultObject});
 };
 
-const registerBestFrames = (config, frames) => {
-	config.addEntry({bestFrames: frames});
+const registerBestFrames = (config, theFrames) => {
+	config.addEntry({bestFrames: theFrames});
 };
 
 export {
