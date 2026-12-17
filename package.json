@@ -1,6 +1,6 @@
 {
 	"name": "typing-game-cli",
-	"version": "7.4.0",
+	"version": "7.4.1",
 	"description": "Command line game to practice your typing speed by competing against typer-robot or against your best result",
 	"license": "MIT",
 	"repository": "akgondber/typing-game-cli",
