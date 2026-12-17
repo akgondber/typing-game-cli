@@ -91,7 +91,7 @@ $ npm install --global typing-game-cli
 
 [More demos](docs/demos.md)
 
-## Screenshots
+## Examples
 
 ### Competition against fast robot
 
@@ -102,22 +102,6 @@ $ typing-game-cli --fast
 ![](media/competition-against-fast-robot.png)
 
 ### Competition against best result
-
-## Analytics Dashboard
-
-Want deeper insights into your typing progress, trends, and daily goal achievements? You can visualize all your recorded rounds in an interactive web dashboard using [typing-game-stats](https://github.com/akgondber/typing-game-stats). Some screenshots from that app are shown below.
-
-### Typing speed progress
-
-![typing-speed-progress](media/typing-speed-progress.png)
-
-### Session fatigue curve
-
-![session-fatigue-curve](media/session-fatigue-curve.png)
-
-### Daily best vs target profile
-
-![daily-best-vs-target-profile](media/daily-best-vs-target-profile.png)
 
 ```
 $ typing-game-cli --my-best
@@ -138,6 +122,22 @@ $ tgc -b
 #### Example - Display top n results
 
 ![](media/display-top-n-results.png)
+
+## Analytics Dashboard
+
+Want deeper insights into your typing progress, trends, and daily goal achievements? You can visualize all your recorded rounds in an interactive web dashboard using [typing-game-stats](https://github.com/akgondber/typing-game-stats). Some screenshots from that app are shown below.
+
+### Typing speed progress
+
+![typing-speed-progress](media/typing-speed-progress.png)
+
+### Session fatigue curve
+
+![session-fatigue-curve](media/session-fatigue-curve.png)
+
+### Daily best vs target profile
+
+![daily-best-vs-target-profile](media/daily-best-vs-target-profile.png)
 
 #### Useful links
 
